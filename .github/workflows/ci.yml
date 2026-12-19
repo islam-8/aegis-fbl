@@ -1,0 +1,158 @@
+# Every job pins ubuntu-24.04: ubuntu-latest has lacked the kernel modules that vcan needs.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: build and test (${{ matrix.compiler }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build libmbedtls-dev libgtest-dev clang-18
+          pip install -r requirements.txt
+      - name: Configure and build (warnings are errors)
+        run: |
+          if [ "${{ matrix.compiler }}" = clang ]; then
+            export CC=clang-18 CXX=clang++-18
+          fi
+          cmake -S . -B build -G Ninja
+          cmake --build build
+      - name: Unit tests including exhaustive power-loss injection
+        run: ./build/unit_tests
+      - name: Integration tests (separate processes over the virtual CAN bus)
+        run: AEGIS_BUILD_DIR=build python -m pytest -q
+      - name: Requirement traceability
+        run: python tools/trace_check.py
+      - name: End-to-end demo
+        run: scripts/demo.sh
+
+  sanitizers:
+    name: AddressSanitizer and UBSan
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build libmbedtls-dev libgtest-dev
+          pip install -r requirements.txt
+      - name: Build and run everything under the sanitizers
+        run: |
+          cmake -S . -B build-asan -G Ninja -DAEGIS_SANITIZE=ON
+          cmake --build build-asan
+          ./build-asan/unit_tests --gtest_brief=1
+          AEGIS_BUILD_DIR=build-asan python -m pytest -q
+
+  static-analysis:
+    name: static analysis and formatting
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build libmbedtls-dev clang-18 clang-tidy-18 \
+            clang-format-18 cppcheck
+      - name: clang-tidy (CERT, bugprone, analyzer) and cppcheck with the MISRA C:2012 addon
+        run: scripts/static_analysis.sh
+      - name: clang-format
+        run: |
+          clang-format-18 --dry-run --Werror $(git ls-files '*.c' '*.h' '*.cpp' '*.hpp')
+
+  coverage:
+    name: coverage with MC/DC
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build libmbedtls-dev libgtest-dev clang-18 llvm-18
+          pip install -r requirements.txt
+      - name: Measure
+        run: scripts/coverage.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: build-cov/html
+
+  fuzz-smoke:
+    name: fuzzing (30 s per target)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build libmbedtls-dev clang-18 libclang-rt-18-dev
+      - name: Fuzz
+        run: FUZZ_SECONDS=30 scripts/fuzz.sh
+
+  seeded-faults:
+    name: tests catch seeded defects
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build libmbedtls-dev libgtest-dev
+      - run: python3 tools/seeded_faults.py
+
+  socketcan:
+    name: Linux SocketCAN on vcan0
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build libmbedtls-dev can-utils \
+            "linux-modules-extra-$(uname -r)"
+          pip install -r requirements.txt
+      - name: Virtual CAN interface (MTU 72 so that CAN FD frames fit)
+        run: |
+          sudo modprobe vcan
+          sudo ip link add dev vcan0 type vcan
+          sudo ip link set vcan0 mtu 72
+          sudo ip link set up vcan0
+          ip -details link show vcan0
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DAEGIS_BUILD_TESTS=OFF
+          cmake --build build
+      - name: Integration tests with the ECU and tester on vcan0
+        run: AEGIS_BUILD_DIR=build AEGIS_BUS=socketcan:vcan0 python -m pytest -q

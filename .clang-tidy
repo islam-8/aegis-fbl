@@ -1,0 +1,27 @@
+# Static analysis profile for the ECU code: CERT, bugprone and the Clang Static Analyzer.
+#
+# Disabled on purpose:
+#  - clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling: asks for the
+#    C11 Annex K functions (memcpy_s, ...), which glibc and embedded libraries do not
+#    provide. Every copy in this code base is bounded by a checked length instead.
+#  - bugprone-easily-swappable-parameters, readability-magic-numbers and
+#    readability-identifier-length: protocol code is full of fixed offsets and short names.
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  cert-*,
+  clang-analyzer-*,
+  -clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling,
+  misc-*,
+  -misc-include-cleaner,
+  performance-*,
+  portability-*,
+  readability-*,
+  -readability-magic-numbers,
+  -readability-identifier-length,
+  -readability-function-cognitive-complexity,
+  -readability-else-after-return,
+  -readability-avoid-nested-conditional-operator
+WarningsAsErrors: '*'
+HeaderFilterRegex: '.*/(include/aegis|src)/.*'

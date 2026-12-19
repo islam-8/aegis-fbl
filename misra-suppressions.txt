@@ -1,0 +1,17 @@
+// Documented deviations from MISRA C:2012, reported by the cppcheck addon.
+// Rationale and scope for each entry: docs/misra.md
+
+// Advisory 15.5: guard clauses with early returns are used for readability.
+misra-c2012-15.5
+// Advisory 11.5: void * is the callback context idiom of the dependency-injected interfaces.
+misra-c2012-11.5
+
+// Required 11.8, false positive: ctx->nvm is a const pointer to a non-const object.
+misra-c2012-11.8:*/src/core/boot.c
+misra-c2012-11.8:*/src/core/update.c
+// Advisory 8.7: isotp_st_min_to_us is part of the module API and is tested directly.
+misra-c2012-8.7:*/src/core/isotp.c
+// Advisory 2.5: used by the host adaptation layer, which is outside this analysis scope.
+misra-c2012-2.5:*/include/aegis/ecu.h
+// Required 1.4: _Static_assert and _Alignof are compile-time checks without runtime effect.
+misra-c2012-1.4:*/src/crypto/crypto_mbedtls.c

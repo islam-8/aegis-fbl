@@ -1,0 +1,5 @@
+# Tester tooling and integration tests (Python 3.10+)
+udsoncan==1.26.1
+can-isotp==2.0.7
+cryptography==50.0.2
+pytest==9.2.0

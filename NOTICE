@@ -1,0 +1,8 @@
+AegisFBL
+Copyright 2026 Eslam Emad Ismail
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party software used at build and test time is not redistributed in this
+repository: mbed TLS (Apache-2.0), GoogleTest (BSD-3-Clause), udsoncan (MIT),
+can-isotp (MIT), cryptography (Apache-2.0 or BSD-3-Clause) and pytest (MIT).

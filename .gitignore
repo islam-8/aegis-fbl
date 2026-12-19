@@ -1,0 +1,26 @@
+# Build trees
+/build*/
+/CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Secrets and generated artefacts: never commit key material
+*.pem
+*.key
+sa_master.hex
+*.afw
+flash*.bin
+*.profraw
+*.profdata
+crash-*
+leak-*
+
+# Local tooling
+.sixth-sense/
