@@ -140,8 +140,8 @@ jobs:
       - name: Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake ninja-build libmbedtls-dev can-utils \
-            "linux-modules-extra-$(uname -r)"
+          sudo apt-get install -y cmake ninja-build libmbedtls-dev can-utils
+          sudo modprobe vcan 2>/dev/null || sudo apt-get install -y "linux-modules-extra-$(uname -r)" || true
           pip install -r requirements.txt
       - name: Virtual CAN interface (MTU 72 so that CAN FD frames fit)
         run: |
