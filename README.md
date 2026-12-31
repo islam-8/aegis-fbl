@@ -235,7 +235,7 @@ there and runs the demo and the integration suite on it.
 
 ## Verification
 
-Every figure below was produced by the command next to it; none is typed in by hand.
+The figures below come from runs of the commands shown. [VERIFICATION.md](VERIFICATION.md) says which of them were re-run for this package and which date from the first release run.
 
 | Claim | Check | Result |
 |-------|-------|--------|
@@ -391,14 +391,22 @@ slot A / slot B        confirmed / confirmed
 min security version   2
 
 === 4. Correctly signed but broken 1.2.0: trial fails, automatic rollback ===
-  [same programming steps as above, abbreviated here]
+  pre-programming: extended session, DTC recording and normal communication off
+  programming session (the ECU restarts into the bootloader)
+  security access
+  erasing the inactive slot
+  transferring 32896 bytes in 33 blocks
   checkMemory: OK
   activated, hard reset into the trial boot
 FAILED: rolled back: the new software failed its trial, the ECU runs v1.1.0
 0x1F0100  status 0x09  software rollback performed
 
 === 5. Downgrade attempt back to the factory 1.0.0 ===
-  [same programming steps as above, abbreviated here]
+  pre-programming: extended session, DTC recording and normal communication off
+  programming session (the ECU restarts into the bootloader)
+  security access
+  erasing the inactive slot
+  transferring 32896 bytes in 33 blocks
   checkMemory: rollback refused
 FAILED: the ECU rejected the image: rollback refused
 VIN / serial           AEGSFBL0000000001 / AEGIS-SN-0001
@@ -411,31 +419,31 @@ min security version   2
 === Virtual ECU log ===
 [    0.003] BOOT  slot A v1.0.0 (confirmed)
 [    0.003] ECU   listening on unix:can.sock
-[    0.184] ECU   reset
-[    0.184] BOOT  staying in bootloader (programming request)
-[    0.236] FBL   checkMemory slot B: OK
-[    0.237] FBL   slot B armed for trial boot
-[    0.237] ECU   reset
-[    0.238] BOOT  slot B v1.1.0 (trial)
-[    0.539] APP   slot B v1.1.0 self-test passed: CONFIRMED
-[    0.852] ECU   reset
-[    0.852] BOOT  staying in bootloader (programming request)
-[    0.905] FBL   checkMemory slot A: OK
-[    0.906] FBL   slot A armed for trial boot
-[    0.906] ECU   reset
-[    0.907] BOOT  slot A v1.2.0 (trial)
-[    0.907] APP   slot A v1.2.0 failed start-up, watchdog reset
-[    0.909] BOOT  slot A v1.2.0 (trial)
-[    0.909] APP   slot A v1.2.0 failed start-up, watchdog reset
-[    0.910] BOOT  slot A v1.2.0 (trial)
-[    0.910] APP   slot A v1.2.0 failed start-up, watchdog reset
-[    0.912] BOOT  trial abandoned, ROLLBACK
-[    0.912] BOOT  slot B v1.1.0 (confirmed)
-[    1.308] ECU   reset
-[    1.308] BOOT  staying in bootloader (programming request)
-[    1.364] FBL   checkMemory slot A: rollback refused
-[    1.364] ECU   reset
-[    1.366] BOOT  slot B v1.1.0 (confirmed)
+[    0.103] ECU   reset
+[    0.103] BOOT  staying in bootloader (programming request)
+[    0.166] FBL   checkMemory slot B: OK
+[    0.166] FBL   slot B armed for trial boot
+[    0.166] ECU   reset
+[    0.168] BOOT  slot B v1.1.0 (trial)
+[    0.469] APP   slot B v1.1.0 self-test passed: CONFIRMED
+[    0.875] ECU   reset
+[    0.875] BOOT  staying in bootloader (programming request)
+[    0.942] FBL   checkMemory slot A: OK
+[    0.943] FBL   slot A armed for trial boot
+[    0.943] ECU   reset
+[    0.945] BOOT  slot A v1.2.0 (trial)
+[    0.945] APP   slot A v1.2.0 failed start-up, watchdog reset
+[    0.947] BOOT  slot A v1.2.0 (trial)
+[    0.947] APP   slot A v1.2.0 failed start-up, watchdog reset
+[    0.949] BOOT  slot A v1.2.0 (trial)
+[    0.949] APP   slot A v1.2.0 failed start-up, watchdog reset
+[    0.951] BOOT  trial abandoned, ROLLBACK
+[    0.951] BOOT  slot B v1.1.0 (confirmed)
+[    1.348] ECU   reset
+[    1.348] BOOT  staying in bootloader (programming request)
+[    1.411] FBL   checkMemory slot A: rollback refused
+[    1.411] ECU   reset
+[    1.413] BOOT  slot B v1.1.0 (confirmed)
 ```
 
 Read the ECU log from the top: the factory image boots; `programming request` reboots into the bootloader;
